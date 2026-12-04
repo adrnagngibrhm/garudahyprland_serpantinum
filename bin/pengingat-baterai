@@ -1,0 +1,33 @@
+#!/bin/bash
+# Notifikasi baterai lemah di 20%, 10% dan 5% (sekali per level, reset saat dicas).
+# 10% dan 5% memakai notifikasi critical (tidak hilang sendiri) + suara.
+BAT=$(ls -d /sys/class/power_supply/BAT* 2>/dev/null | head -1)
+[ -n "$BAT" ] || { echo "Tidak ada baterai"; exit 0; }
+SUARA_PERINGATAN=/usr/share/sounds/freedesktop/stereo/dialog-warning.oga
+SUARA_KRITIS=/usr/share/sounds/freedesktop/stereo/alarm-clock-elapsed.oga
+terakhir=101   # level terendah yang sudah diberi notifikasi
+
+kabar() {  # $1 urgensi, $2 judul, $3 isi, $4 ikon, $5 suara
+    notify-send -u "$1" -a "Baterai" -i "$4" -h string:x-canonical-private-synchronous:baterai "$2" "$3"
+    [ -n "$5" ] && [ -f "$5" ] && pw-play "$5" >/dev/null 2>&1 &
+}
+
+while true; do
+    pct=$(cat "$BAT/capacity" 2>/dev/null || echo 100)
+    status=$(cat "$BAT/status" 2>/dev/null || echo Unknown)
+    if [ "$status" = "Charging" ] || [ "$status" = "Full" ]; then
+        terakhir=101
+    else
+        if [ "$pct" -le 5 ] && [ "$terakhir" -gt 5 ]; then
+            kabar critical "Baterai $pct% — segera colok charger!" "Laptop akan mati sebentar lagi. Simpan pekerjaanmu sekarang." battery-empty "$SUARA_KRITIS"
+            terakhir=5
+        elif [ "$pct" -le 10 ] && [ "$terakhir" -gt 10 ]; then
+            kabar critical "Baterai $pct%" "Baterai hampir habis. Colok charger." battery-caution "$SUARA_PERINGATAN"
+            terakhir=10
+        elif [ "$pct" -le 20 ] && [ "$terakhir" -gt 20 ]; then
+            kabar normal "Baterai $pct%" "Baterai mulai lemah. Siapkan charger." battery-low "$SUARA_PERINGATAN"
+            terakhir=20
+        fi
+    fi
+    sleep 30
+done

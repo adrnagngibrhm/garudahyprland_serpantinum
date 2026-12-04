@@ -1,0 +1,138 @@
+{
+  "bar": {
+    "position": "top",
+    "width": 100,
+    "opacity": 0,
+    "style": "fill",
+    "distinctPills": false,
+    "time": {
+      "format": "HH:mm:ss"
+    },
+    "autohide": false,
+    "autohideTimeout": 1000,
+    "groupColors": {
+      "g_kb": "#cba6f7",
+      "g_tray": "#d0d0d0"
+    },
+    "modules": {
+      "left": [
+        "left",
+        "workspaces",
+        "media"
+      ],
+      "center": [
+        "timedate",
+        "info",
+        "weather"
+      ],
+      "right": [
+        [
+          "tray",
+          "sysmon",
+          "kb",
+          "wifi",
+          "bt",
+          "vol",
+          "bat"
+        ]
+      ]
+    },
+    "workspacesStyle": "pacman",
+    "timeStyle": "classic",
+    "mediaInfoMode": "duration",
+    "volStyle": "button",
+    "height": 40,
+    "centerByEdges": true
+  },
+  "general": {
+    "language": "id",
+    "avatarPath": "",
+    "muteSfx": false,
+    "sfxVolume": 100,
+    "screenshotCaptureOnRelease": false,
+    "quickactions": true,
+    "weatherInterval": 15,
+    "weatherUnit": "metric"
+  },
+  "idle": {
+    "manualInhibit": false,
+    "caffeineStartTime": 0,
+    "caffeineEndTime": 0
+  },
+  "theme": {
+    "fontFamily": "Adwaita Mono",
+    "borderRadius": 8,
+    "activePreset": "Obsidian",
+    "matugen": false,
+    "colors": {
+      "base": "#000000",
+      "blue": "#ffffff",
+      "crust": "#000000",
+      "green": "#ffffff",
+      "mantle": "#050505",
+      "maroon": "#808080",
+      "mauve": "#d0d0d0",
+      "overlay0": "#5a5a5a",
+      "overlay1": "#7a7a7a",
+      "overlay2": "#9a9a9a",
+      "peach": "#cccccc",
+      "pink": "#e0e0e0",
+      "red": "#a0a0a0",
+      "sapphire": "#e0e0e0",
+      "subtext0": "#a0a0a0",
+      "subtext1": "#c0c0c0",
+      "surface0": "#1a1a1a",
+      "surface1": "#2a2a2a",
+      "surface2": "#3a3a3a",
+      "teal": "#c0c0c0",
+      "text": "#ffffff",
+      "yellow": "#ffffff"
+    },
+    "apps": []
+  },
+  "notifications": {
+    "dnd": false,
+    "position": "top right",
+    "horizontalPosition": 88,
+    "verticalPosition": 13,
+    "sound": true,
+    "soundFile": "/usr/share/serpantinum/src/assets/sounds/notifications/Sine.wav",
+    "showEmptyGraphic": true
+  },
+  "dock": {
+    "enabled": false
+  },
+  "lockscreen": {
+    "fingerprintEnabled": true,
+    "attemptLimitEnabled": false,
+    "passwordMaxAttempts": 5,
+    "fingerprintMaxAttempts": 5,
+    "backgroundMode": "follow",
+    "customBackground": ""
+  },
+  "wallpaperTransition": {
+    "mode": "random",
+    "pool": [
+      "fade",
+      "wipe",
+      "circle"
+    ],
+    "effects": {
+      "fade": {
+        "duration": 1000
+      },
+      "wipe": {
+        "duration": 1600,
+        "orientation": "random"
+      },
+      "circle": {
+        "duration": 1600,
+        "origin": "random"
+      },
+      "swipe": {
+        "duration": 1600,
+        "direction": "random"
+      }
+    }
+  }
+}

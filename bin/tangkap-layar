@@ -1,0 +1,14 @@
+#!/bin/bash
+# Screenshot: "penuh" = seluruh layar, "area" = pilih bagian. Disimpan ke ~/Pictures/Screenshots dan disalin ke clipboard.
+DIR="$HOME/Pictures/Screenshots"
+mkdir -p "$DIR"
+FILE="$DIR/screenshot_$(date +%F_%H-%M-%S).png"
+case "${1:-penuh}" in
+    area)
+        GEOM=$(slurp -b '#0a080988' -c '#f2f1e9ff' -s '#f2f1e914' -w 2) || exit 0
+        grim -g "$GEOM" "$FILE" ;;
+    *)
+        grim "$FILE" ;;
+esac || { notify-send -u critical -a "Screenshot" "Gagal mengambil screenshot"; exit 1; }
+wl-copy --type image/png < "$FILE"
+notify-send -a "Screenshot" -i "$FILE" "Screenshot disimpan" "$(basename "$FILE") · sudah disalin"

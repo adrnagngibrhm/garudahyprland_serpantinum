@@ -1,0 +1,69 @@
+#!/bin/bash
+# Rekam layar (tanpa/dengan mic) atau rekam kamera, atau hentikan rekaman yang berjalan.
+# Dipakai oleh SUPER + SHIFT + R. Bisa juga: rekam-layar tanpa-mic | dengan-mic | kamera
+DIR="$HOME/Videos/Rekaman"
+STATE="${XDG_RUNTIME_DIR:-/tmp}/rekam-layar.file"
+LOG="${XDG_RUNTIME_DIR:-/tmp}/rekam-layar.log"
+POLA='^gpu-screen-recorder -w screen'
+POLA_KAMERA='^ffmpeg -hide_banner -nostdin -f v4l2'
+TANPA="󰕾  Rekam layar tanpa mic"
+DENGAN="󰍬  Rekam layar dengan mic"
+KAMERA="󰄀  Rekam kamera"
+# Setelan kamera: terangkan wajah (gamma/brightness/backlight), kunci 30 fps (exposure_dynamic_framerate=0) dan tambah gain 35 agar tidak gelap.
+# Bawaan pabrik: gamma=100 brightness=0 backlight=1 gain=0 exposure_dynamic_framerate=1.
+KAMERA_SETELAN="backlight_compensation=2,gamma=200,brightness=15,contrast=32,auto_exposure=3,exposure_dynamic_framerate=0,gain=35"
+mkdir -p "$DIR"
+
+berhenti() {
+    pkill -INT -f "$1"
+    for _ in $(seq 1 50); do
+        pgrep -f "$1" >/dev/null || break
+        sleep 0.2
+    done
+    notify-send -a "Rekam" "Rekaman disimpan" "$(basename "$(cat "$STATE" 2>/dev/null)")"
+    exit 0
+}
+pgrep -f "$POLA" >/dev/null && berhenti "$POLA"
+pgrep -f "$POLA_KAMERA" >/dev/null && berhenti "$POLA_KAMERA"
+
+case "${1:-}" in
+    tanpa-mic)  PILIH="$TANPA" ;;
+    dengan-mic) PILIH="$DENGAN" ;;
+    kamera)     PILIH="$KAMERA" ;;
+    *) PILIH=$(printf '%s\n%s\n%s\n' "$TANPA" "$DENGAN" "$KAMERA" | wofi --dmenu --hide-search --prompt "Pilih mode rekam" --width 400 --height 230 --cache-file /dev/null) || exit 0 ;;
+esac
+
+MIC=default_input
+pactl list short sources | grep -q mic_bersih && MIC=mic_bersih
+
+case "$PILIH" in
+    "$TANPA")  AUDIO="default_output"; MODE="layar tanpa mic" ;;
+    "$DENGAN") AUDIO="default_output|$MIC"; MODE="layar dengan mic" ;;
+    "$KAMERA")
+        v4l2-ctl -d /dev/video0 -c "$KAMERA_SETELAN" 2>/dev/null
+        FILE="$DIR/kamera_$(date +%F_%H-%M-%S).mp4"
+        echo "$FILE" > "$STATE"
+        setsid -f bash -c 'ffmpeg -hide_banner -nostdin -f v4l2 -input_format mjpeg -video_size 1280x720 -framerate 30 -thread_queue_size 1024 -i /dev/video0 \
+            -f pulse -thread_queue_size 1024 -i "$1" -vaapi_device /dev/dri/renderD128 \
+            -map 0:v -map 1:a -vf "format=nv12,hwupload" -c:v h264_vaapi -qp 14 -c:a aac -b:a 160k -flags +global_header \
+            -f tee "[f=mp4:movflags=+faststart]$2|[f=nut:onfail=ignore]pipe\\:1" 2>"$3" \
+          | mpv --no-config --title=rekam-kamera --profile=low-latency --untimed --no-cache --no-audio --osc=no -' _ "$MIC" "$FILE" "$LOG" >/dev/null 2>&1
+        sleep 2
+        if pgrep -f "$POLA_KAMERA" >/dev/null; then
+            notify-send -a "Rekam" "Merekam kamera" "Tekan SUPER + SHIFT + R untuk berhenti"
+        else
+            notify-send -u critical -a "Rekam" "Gagal merekam kamera" "$(tail -1 "$LOG")"
+        fi
+        exit 0 ;;
+    *) exit 0 ;;
+esac
+
+FILE="$DIR/rekam_$(date +%F_%H-%M-%S).mp4"
+echo "$FILE" > "$STATE"
+setsid -f gpu-screen-recorder -w screen -f 60 -a "$AUDIO" -ac aac -o "$FILE" >"$LOG" 2>&1
+sleep 1
+if pgrep -f "$POLA" >/dev/null; then
+    notify-send -a "Rekam" "Merekam $MODE" "Tekan SUPER + SHIFT + R untuk berhenti"
+else
+    notify-send -u critical -a "Rekam" "Gagal merekam" "$(tail -1 "$LOG")"
+fi

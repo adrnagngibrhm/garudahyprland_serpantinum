@@ -1,0 +1,12 @@
+[Unit]
+Description=Pengingat baterai lemah (20%, 10%, 5%)
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=%h/.local/bin/pengingat-baterai
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=graphical-session.target
