@@ -61,6 +61,9 @@ package() {
     sed -i 's|property real barOpacity: ThemeBackend.elementOpacity|property real barOpacity: { let dummy = configRevision; return (typeof Config !== "undefined" \&\& Config.rawSettings \&\& Config.rawSettings.bar \&\& Config.rawSettings.bar.opacity !== undefined) ? (Config.rawSettings.bar.opacity / 100.0) : ThemeBackend.elementOpacity; }|' "$_bar"
     grep -q 'Config.rawSettings.bar.opacity / 100.0' "$_bar"
 
+    # Perbaikan lokal: peluncur (SUPER + A) emoji gaya iPhone + panah kiri/kanan untuk pindah tab.
+    python3 -I "$startdir/patch-launcher.py" "$share/src/quickshell/launcher/Launcher.qml"
+
     chmod 755 "$share"/bin/*
     find "$share/src" -type f \( -name '*.sh' -o -name '*.py' \) -exec chmod 755 {} +
 

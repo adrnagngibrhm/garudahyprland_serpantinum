@@ -1,0 +1,30 @@
+#!/bin/bash
+# Ganti mode monitor tambahan (HDMI/proyektor): mirror <-> extend.
+# Pakai: mode-proyektor            (tukar mode)
+#        mode-proyektor mirror     (paksa mirror)
+#        mode-proyektor extend     (paksa extend)
+# Mode disimpan di ~/.config/hypr/proyektor-mode lalu dibaca oleh configs/monitors.lua.
+BERKAS="$HOME/.config/hypr/proyektor-mode"
+sekarang=$(cat "$BERKAS" 2>/dev/null || echo extend)
+
+case "${1:-}" in
+    mirror|extend) baru="$1" ;;
+    "") [ "$sekarang" = mirror ] && baru=extend || baru=mirror ;;
+    *) echo "Pakai: mode-proyektor [mirror|extend]"; exit 1 ;;
+esac
+
+echo "$baru" > "$BERKAS"
+hyprctl reload >/dev/null
+
+# Daftar monitor selain layar laptop yang sedang tersambung
+sleep 1
+lain=$(hyprctl monitors all -j | python3 -I -c 'import json,sys; print(", ".join(m["name"] for m in json.load(sys.stdin) if m["name"]!="eDP-1"))')
+[ -n "$lain" ] && ket="Monitor: $lain" || ket="Belum ada monitor HDMI tersambung. Mode dipakai saat dicolok."
+
+if [ "$baru" = mirror ]; then
+    notify-send -a "Proyektor" -i video-display -h string:x-canonical-private-synchronous:proyektor \
+        "Mode proyektor: MIRROR" "Layar sama dengan laptop.\n$ket"
+else
+    notify-send -a "Proyektor" -i video-display -h string:x-canonical-private-synchronous:proyektor \
+        "Mode proyektor: EXTENDED" "Layar tambahan di kanan laptop.\n$ket"
+fi

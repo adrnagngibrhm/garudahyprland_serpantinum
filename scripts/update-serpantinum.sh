@@ -24,6 +24,7 @@ pasang() {  # $1 = folder berisi paket
     mulai_ulang
     echo ":: Terpasang: $(pacman -Q serpantinum)"
     if grep -q 'Config.rawSettings.bar.opacity / 100.0' "$BAR"; then echo ":: Patch bar: OK"; else echo "!! Patch bar TIDAK ada di $BAR"; fi
+    grep -h 'patch-launcher' "$KERJA"/*/build.log 2>/dev/null | tail -2 | sed 's/^/:: /'
 }
 
 SEKARANG=$(pacman -Q serpantinum | awk '{print $2}')
@@ -54,7 +55,7 @@ curl -fsSL --connect-timeout 15 "https://api.github.com/repos/$REPO/serpantinum/
 read -rp ":: Lanjut build & pasang v$VER? [y/N] " j; [[ "$j" =~ ^[yY]$ ]] || { echo "Batal."; exit 0; }
 
 DIR="$KERJA/$VER"; rm -rf "$DIR"; mkdir -p "$DIR"
-cp "$TEMPLATE"/PKGBUILD "$TEMPLATE"/serpantinum.install "$DIR"/
+cp "$TEMPLATE"/PKGBUILD "$TEMPLATE"/serpantinum.install "$TEMPLATE"/patch-launcher.py "$DIR"/
 cd "$DIR"
 sed -i -E "s/^pkgver=.*/pkgver=$VER/; s/^pkgrel=.*/pkgrel=$REL/; s/^_skiver=.*/_skiver=$SKI/; s/^_audiover=.*/_audiover=$AUDIO/; s/^_gammaver=.*/_gammaver=$GAMMA/; s/^_corever=.*/_corever=$CORE/" PKGBUILD
 echo ":: Mengunduh sumber & menghitung checksum"

@@ -11,11 +11,30 @@ hl.monitor({
     scale = "1",
 })
 
-hl.monitor({
-    output = "",
-    mode = "preferred",
-    position = "auto",
-    scale = "auto",
-    mirror = "eDP-1",
-})
+-- Monitor tambahan (HDMI/proyektor). Mode dibaca dari ~/.config/hypr/proyektor-mode
+-- ("extend" atau "mirror"); diganti oleh ~/.local/bin/mode-proyektor (SUPER + P).
+local mode_proyektor = "extend"
+local berkas = io.open((os.getenv("HOME") or "") .. "/.config/hypr/proyektor-mode", "r")
+if berkas then
+    local isi = berkas:read("l")
+    berkas:close()
+    if isi == "mirror" then mode_proyektor = "mirror" end
+end
+
+if mode_proyektor == "mirror" then
+    hl.monitor({
+        output = "",
+        mode = "preferred",
+        position = "auto",
+        scale = "auto",
+        mirror = "eDP-1",
+    })
+else
+    hl.monitor({
+        output = "",
+        mode = "preferred",
+        position = "auto-right",
+        scale = "auto",
+    })
+end
 

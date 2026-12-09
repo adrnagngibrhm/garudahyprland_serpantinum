@@ -11,7 +11,10 @@ local terminal = "kitty"
 
 --# Exec
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(terminal))
-hl.bind(mainMod .. " + A", hl.dsp.exec_cmd(menu))
+-- Penelusuran Serpantinum (sama dengan ikon kaca pembesar di bar kiri, dekat Settings)
+hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("serpantinum msg toggle launcher"))
+-- Menu aplikasi lama (wofi), kalau masih butuh:
+-- hl.bind(mainMod .. " + A", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + V", hl.dsp.exec_cmd(clipboard .. " | wofi --dmenu | cliphist decode | wl-copy"))
 hl.bind(mainMod .. " + SHIFT + L", hl.dsp.exec_cmd("serpantinum lock && sleep 1 && systemctl suspend"))
@@ -23,6 +26,10 @@ hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("serpantinum msg toggle wallpaper"))
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())
 hl.bind(mainMod .. " + M", hl.dsp.exit())
 hl.bind(mainMod .. " + F", hl.dsp.window.float({ action = "toggle" }))
+-- Layar penuh <-> layar biasa untuk jendela aktif
+hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
+-- Mode proyektor/HDMI: mirror <-> extended (kanan)
+hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("~/.local/bin/mode-proyektor"))
 -- bind = $mainMod, P, pseudo, # dwindle
 -- bind = $mainMod, J, togglesplit, # dwindle
 --# Window Switch
